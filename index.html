@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Temple Crowd Management</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f0f2f5; }
+    .sidebar { width: 220px; position: fixed; height: 100%; background: #343a40; color: white; padding-top: 20px; }
+    .sidebar a { display: block; color: white; padding: 12px; text-decoration: none; }
+    .sidebar a:hover { background: #495057; }
+    .content { margin-left: 230px; padding: 20px; }
+    .card { margin-bottom: 20px; }
+    #qrcode { margin-top: 20px; }
+    /* Amenities List */
+    .amenities-list {
+      display:flex; flex-wrap:wrap; gap:15px; margin-bottom:20px;
+    }
+    .amenity-card {
+      flex:1 1 120px; background:#f8f9fa; border-radius:8px; text-align:center;
+      padding:15px; box-shadow:0 2px 5px rgba(0,0,0,0.1); transition: transform 0.2s;
+    }
+    .amenity-card:hover { transform: translateY(-5px); }
+    .amenity-card i { font-size:28px; color:#007bff; margin-bottom:5px; }
+    .amenity-card p { margin:0; font-weight:600; }
+
+    /* Facility Status */
+    .facility-status { display:flex; gap:20px; flex-wrap:wrap; margin-bottom:20px; }
+    .status-card { flex:1 1 300px; background:#fff; padding:15px; border-radius:8px; box-shadow:0 2px 5px rgba(0,0,0,0.1); }
+    .status-card h5 { margin-bottom:10px; font-weight:600; }
+
+    /* Special Services */
+    .special-services ul { list-style: disc; padding-left:20px; margin-bottom:20px; }
+    .special-services li { margin-bottom:5px; font-weight:500; }
+
+    /* Feedback Section */
+    .feedback-section { margin-bottom:20px; }
+    .feedback-list { max-height:200px; overflow-y:auto; margin-top:10px; }
+    .feedback-list div { background:#f1f3f5; padding:8px; border-radius:5px; margin-bottom:5px; }
+
+    /* Analytics Section */
+    .analytics-section { background:#fff; padding:15px; border-radius:8px; box-shadow:0 2px 5px rgba(0,0,0,0.1); }
+
+    /* Ticket Booking Section CSS */
+    #ticket {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 15px;
+      padding: 30px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    #ticket h2 {
+      color: white;
+      text-align: center;
+      margin-bottom: 30px;
+      font-weight: 700;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+    #ticketForm {
+      background: rgba(255,255,255,0.95);
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+      backdrop-filter: blur(10px);
+    }
+    #ticketForm .form-control {
+      border: none;
+      border-bottom: 2px solid #e0e0e0;
+      border-radius: 0;
+      padding: 15px 5px;
+      margin-bottom: 20px;
+      font-size: 16px;
+      background: transparent;
+      transition: all 0.3s ease;
+    }
+    #ticketForm .form-control:focus {
+      box-shadow: none;
+      border-bottom-color: #667eea;
+      background: rgba(102, 126, 234, 0.05);
+    }
+    #ticketForm .form-control::placeholder {
+      color: #999;
+      font-style: italic;
+    }
+    #ticketForm select.form-control {
+      border-bottom: 2px solid #e0e0e0;
+      appearance: none;
+      background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6,9 12,15 18,9'%3e%3c/polyline%3e%3c/svg%3e");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      background-size: 20px;
+    }
+    #ticketForm .btn-success {
+      background: linear-gradient(45deg, #28a745, #20c997);
+      border: none;
+      padding: 15px 40px;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 16px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+      width: 100%;
+      margin-top: 10px;
+    }
+    #ticketForm .btn-success:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
+      background: linear-gradient(45deg, #218838, #1e7e34);
+    }
+    #ticketDetails {
+      background: rgba(255,255,255,0.95);
+      border-radius: 15px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+      backdrop-filter: blur(10px);
+      animation: slideInUp 0.5s ease-out;
+    }
+    #ticketDetails .card {
+      border: none;
+      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+      border-left: 4px solid #28a745;
+    }
+    #ticketDetails h5 {
+      color: #28a745;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    #ticketDetails p {
+      margin-bottom: 10px;
+      padding: 5px 0;
+      border-bottom: 1px solid rgba(0,0,0,0.1);
+      font-weight: 500;
+    }
+    #ticketDetails b {
+      color: #495057;
+      min-width: 120px;
+      display: inline-block;
+    }
+    #qrcode {
+      text-align: center;
+      background: white;
+      padding: 20px;
+      border-radius: 15px;
+      margin-top: 20px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    @keyframes slideInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .form-group {
+      position: relative;
+      margin-bottom: 25px;
+    }
+    .form-label {
+      position: absolute;
+      top: 15px;
+      left: 5px;
+      color: #999;
+      transition: all 0.3s ease;
+      pointer-events: none;
+      font-size: 16px;
+    }
+    .form-control:focus + .form-label,
+    .form-control:not(:placeholder-shown) + .form-label {
+      top: -5px;
+      font-size: 12px;
+      color: #667eea;
+      font-weight: 600;
+    }
+
+    /* Contact & Feedback Section CSS */
+    #contact {
+      background: linear-gradient(135deg, #ff7b7b 0%, #667eea 100%);
+      border-radius: 15px;
+      padding: 30px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      position: relative;
+      overflow: hidden;
+    }
+    #contact::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+      animation: rotate 20s linear infinite;
+    }
+    #contact h2 {
+      color: white;
+      text-align: center;
+      margin-bottom: 30px;
+      font-weight: 700;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+      position: relative;
+      z-index: 2;
+    }
+    #feedbackForm {
+      background: rgba(255,255,255,0.95);
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+      backdrop-filter: blur(10px);
+      position: relative;
+      z-index: 2;
+    }
+    #feedbackForm .form-control {
+      border: 2px solid transparent;
+      border-radius: 10px;
+      padding: 15px 20px;
+      margin-bottom: 20px;
+      font-size: 16px;
+      background: rgba(248, 249, 250, 0.8);
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+    #feedbackForm .form-control:focus {
+      border-color: #ff7b7b;
+      box-shadow: 0 0 20px rgba(255, 123, 123, 0.2);
+      background: white;
+      transform: translateY(-2px);
+    }
+    #feedbackForm .form-control::placeholder {
+      color: #999;
+      font-style: italic;
+    }
+    #feedbackForm textarea.form-control {
+      min-height: 120px;
+      resize: vertical;
+    }
+    #feedbackForm .btn-primary {
+      background: linear-gradient(45deg, #ff7b7b, #667eea);
+      border: none;
+      padding: 15px 40px;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 16px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(255, 123, 123, 0.3);
+      width: 100%;
+      margin-top: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+    #feedbackForm .btn-primary::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+      transition: left 0.5s;
+    }
+    #feedbackForm .btn-primary:hover::before {
+      left: 100%;
+    }
+    #feedbackForm .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 25px rgba(255, 123, 123, 0.4);
+    }
+    .contact-info {
+      background: rgba(255,255,255,0.1);
+      padding: 20px;
+      border-radius: 15px;
+      margin-bottom: 20px;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.2);
+      position: relative;
+      z-index: 2;
+    }
+    .contact-info h4 {
+      color: white;
+      margin-bottom: 15px;
+      font-weight: 600;
+    }
+    .contact-info p {
+      color: rgba(255,255,255,0.9);
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+    .contact-icons {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin: 20px 0;
+      position: relative;
+      z-index: 2;
+    }
+    .contact-icon {
+      width: 50px;
+      height: 50px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 20px;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.3);
+    }
+    .contact-icon:hover {
+      background: rgba(255,255,255,0.3);
+      transform: translateY(-5px) rotate(360deg);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+    .form-floating {
+      position: relative;
+      margin-bottom: 25px;
+    }
+    .form-floating label {
+      position: absolute;
+      top: 50%;
+      left: 20px;
+      transform: translateY(-50%);
+      color: #999;
+      transition: all 0.3s ease;
+      pointer-events: none;
+      font-size: 16px;
+      background: transparent;
+      padding: 0 5px;
+    }
+    .form-floating .form-control:focus + label,
+    .form-floating .form-control:not(:placeholder-shown) + label {
+      top: 0;
+      font-size: 12px;
+      color: #ff7b7b;
+      font-weight: 600;
+      background: white;
+    }
+    .form-floating textarea + label {
+      top: 25px;
+      transform: none;
+    }
+    .form-floating textarea:focus + label,
+    .form-floating textarea:not(:placeholder-shown) + label {
+      top: 0;
+    }
+    @keyframes rotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .success-message {
+      background: linear-gradient(45deg, #28a745, #20c997);
+      color: white;
+      padding: 15px;
+      border-radius: 10px;
+      text-align: center;
+      margin-top: 20px;
+      animation: slideInDown 0.5s ease-out;
+      box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+    }
+    @keyframes slideInDown {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="sidebar">
+  <h3 class="text-center">Temple Crowd Management</h3>
+  <a href="#" onclick="showSection('dashboard')">📊 Dashboard</a>
+  <a href="#" onclick="showSection('live')">👥 Live Crowd Status</a>
+  <a href="#" onclick="showSection('queue')">🎟 Queue Information</a>
+  <a href="#" onclick="showSection('history')">📈 Historical Data</a>
+  <a href="#" onclick="showSection('safety')">🚑 Safety & Emergency</a>
+  <a href="#" onclick="showSection('facilities')">🍴 Food & Facilities</a>
+  <a href="#" onclick="showSection('ticket')">🎫 Ticket Booking</a>
+  <a href="#" onclick="showSection('contact')">💬 Contact & Feedback</a>
+</div>
+
+<div class="content">
+  <!-- Enhanced Dashboard Section -->
+  <div id="dashboard">
+    <h2>Dashboard</h2>
+    <div class="row mb-3">
+      <div class="col-md-3">
+        <div class="card p-3 bg-info text-white">Total Visitors Today: <span id="totalVisitors">0</span></div>
+      </div>
+      <div class="col-md-3">
+        <div class="card p-3 bg-warning text-dark">Tickets Booked Today: <span id="ticketsToday">0</span></div>
+      </div>
+      <div class="col-md-3">
+        <div class="card p-3 bg-danger text-white">Current Queue Length: <span id="queueLength">0</span></div>
+      </div>
+      <div class="col-md-3">
+        <div class="card p-3 bg-success text-white">Emergency Alerts: <span id="emergencyCount">0</span></div>
+      </div>
+    </div>
+
+    <div class="row mb-3">
+      <div class="col-md-6">
+        <canvas id="templeChart" height="200"></canvas>
+      </div>
+      <div class="col-md-6">
+        <canvas id="queueTrendChart" height="200"></canvas>
+      </div>
+    </div>
+
+    <div class="row mb-3">
+      <div class="col-md-6">
+        <canvas id="dailyWeeklyChart" height="200"></canvas>
+      </div>
+      <div class="col-md-6">
+        <h5>Latest Bookings</h5>
+        <div id="latestBookings" style="max-height:200px; overflow-y:auto; border:1px solid #ccc; padding:10px;"></div>
+      </div>
+    </div>
+
+    <div class="row mb-3">
+      <div class="col-md-6">
+        <h5>Emergency Alerts</h5>
+        <div id="alertList" style="max-height:150px; overflow-y:auto; border:1px solid #ccc; padding:10px;"></div>
+      </div>
+      <div class="col-md-6">
+        <canvas id="visitorsPerHour" height="200"></canvas>
+      </div>
+    </div>
+
+    <div class="row mb-3">
+      <div class="col-md-12">
+        <canvas id="visitorChart" height="100"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Enhanced Live Crowd Status -->
+  <div id="live" style="display:none;">
+    <h2>Live Crowd Status</h2>
+
+    <!-- Total Visitors & Capacity -->
+    <div class="row mb-3">
+      <div class="col-md-4">
+        <div class="card p-3 bg-info text-white">
+          Current Visitors: <span id="liveVisitorsCount">0</span>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card p-3 bg-success text-white">
+          Maximum Capacity: <span id="maxCapacity">500</span>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card p-3" style="background:#ffc107; color:#000;">
+          Occupancy: <span id="occupancyPercent">0%</span>
+          <div class="progress mt-1">
+            <div id="occupancyBar" class="progress-bar" role="progressbar" style="width:0%;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Queue Info -->
+    <div class="row mb-3">
+      <div class="col-md-6">
+        <div class="card p-3">
+          <h5>Queue Length: <span id="liveQueueLength">0</span></h5>
+          <h6>Estimated Waiting Time: <span id="waitingTime">0</span> mins</h6>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section-wise Crowd Density -->
+    <div class="row mb-3">
+      <div class="col-md-12">
+        <div class="card p-3">
+          <h5>Section-wise Crowd Density</h5>
+          <div id="sections">
+            <div>Main Hall: <span class="sectionPercent">0%</span>
+              <div class="progress"><div class="progress-bar bg-danger" style="width:0%"></div></div>
+            </div>
+            <div>Queue Area: <span class="sectionPercent">0%</span>
+              <div class="progress"><div class="progress-bar bg-warning" style="width:0%"></div></div>
+            </div>
+            <div>Prasadam Counter: <span class="sectionPercent">0%</span>
+              <div class="progress"><div class="progress-bar bg-success" style="width:0%"></div></div>
+            </div>
+            <div>Restrooms: <span class="sectionPercent">0%</span>
+              <div class="progress"><div class="progress-bar bg-info" style="width:0%"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Trend Chart -->
+    <div class="row mb-3">
+      <div class="col-md-12">
+        <canvas id="liveTrendChart" height="150"></canvas>
+      </div>
+    </div>
+
+    <!-- Alerts -->
+    <div class="row">
+      <div class="col-md-12">
+        <div id="crowdAlerts"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Enhanced Queue Information -->
+  <div id="queue" style="display:none;">
+    <h2>Queue Information</h2>
+    <!-- Queue Stats -->
+    <div class="row mb-3">
+      <div class="col-md-4">
+        <div class="card p-2 bg-info text-white">Total in Queue: <span id="queueTotal">0</span></div>
+      </div>
+      <div class="col-md-4">
+        <div class="card p-2 bg-warning text-dark">Avg Wait Time: <span id="queueAvgWait">0</span> mins</div>
+      </div>
+      <div class="col-md-4">
+        <div class="card p-2 bg-danger text-white">Longest Wait: <span id="queueMaxWait">0</span> mins</div>
+      </div>
+    </div>
+    <!-- Search -->
+    <input type="text" class="form-control mb-2" placeholder="Search by Name, Ticket ID, or Temple" id="queueSearch">
+    <!-- Queue List -->
+    <div id="queueInfo" style="max-height:400px; overflow-y:auto; border:1px solid #ccc; padding:10px;"></div>
+    <!-- Queue Trend Chart -->
+    <div class="mt-3">
+      <canvas id="queueTrendLive" height="150"></canvas>
+    </div>
+  </div>
+
+  <!-- Enhanced Historical Data Section -->
+  <div id="history" style="display:none;">
+    <h2>Historical Data & Analytics</h2>
+
+    <!-- Filters -->
+    <div class="row mb-3">
+      <div class="col-md-3">
+        <select id="historyView" class="form-control">
+          <option value="daily">Daily</option>
+          <option value="weekly" selected>Weekly</option>
+          <option value="monthly">Monthly</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <select id="templeFilter" class="form-control">
+          <option value="All">All Temples</option>
+          <option value="Somnath">Somnath</option>
+          <option value="Dwarka">Dwarka</option>
+          <option value="Ambaji">Ambaji</option>
+          <option value="Pavagadh">Pavagadh</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <button class="btn btn-primary" id="exportCSV">Export CSV</button>
+      </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row mb-3">
+      <div class="col-md-3">
+        <div class="card p-2 bg-info text-white">Avg Daily Visitors: <span id="avgVisitors">0</span></div>
+      </div>
+      <div class="col-md-3">
+        <div class="card p-2 bg-warning text-dark">Peak Hour: <span id="peakHour">--</span></div>
+      </div>
+      <div class="col-md-3">
+        <div class="card p-2 bg-success text-white">Growth Rate: <span id="growthRate">0%</span></div>
+      </div>
+      <div class="col-md-3">
+        <div class="card p-2 bg-danger text-white">Max Queue Length: <span id="maxQueue">0</span></div>
+      </div>
+    </div>
+
+    <!-- Visitor Segmentation Chart -->
+    <div class="row mb-3">
+      <div class="col-md-12">
+        <canvas id="visitorSegChart" height="150"></canvas>
+      </div>
+    </div>
+
+    <!-- Event Impact Chart -->
+    <div class="row mb-3">
+      <div class="col-md-12">
+        <canvas id="eventImpactChart" height="150"></canvas>
+      </div>
+    </div>
+
+    <!-- Peak Hour Table -->
+    <div class="row mb-3">
+      <div class="col-md-6">
+        <h5>Peak Hours</h5>
+        <table class="table table-bordered">
+          <thead>
+            <tr><th>Hour</th><th>Avg Visitors</th></tr>
+          </thead>
+          <tbody id="peakHourTable"></tbody>
+        </table>
+      </div>
+
+      <div class="col-md-6">
+        <canvas id="queueTrendHist" height="150"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Safety & Emergency Section -->
+  <div id="safety" style="display:none;">
+    <h2>Safety & Emergency</h2>
+    <!-- Occupancy & Risk -->
+    <div class="row mb-3">
+      <div class="col-md-4">
+        <div class="card p-3 bg-info text-white">
+          Current Visitors: <span id="safeVisitors">0</span>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card p-3 bg-warning text-dark">
+          Safety Risk: <span id="riskLevel">Low</span>
+          <div class="progress mt-1">
+            <div id="riskBar" class="progress-bar bg-success" style="width:0%"></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card p-3 bg-success text-white">
+          Max Capacity: <span id="safeMaxCapacity">500</span>
+        </div>
+      </div>
+    </div>
+    <!-- Real-Time Alerts -->
+    <div class="row mb-3">
+      <div class="col-md-12">
+        <h5>Emergency Alerts</h5>
+        <div id="emergencyAlerts" style="max-height:200px; overflow-y:auto;"></div>
+      </div>
+    </div>
+    <!-- Incident Log -->
+    <div class="row">
+      <div class="col-md-12">
+        <h5>Incident History</h5>
+        <div id="incidentLog" style="max-height:200px; overflow-y:auto; border:1px solid #ccc; padding:10px;"></div>
+      </div>
+    </div>
+    
+    <!-- Emergency Contacts Section -->
+    <div id="emergencyContacts" class="mt-3">
+      <h5>Emergency Contacts</h5>
+      <div class="row">
+        <div class="col-md-4 mb-2">
+          <div class="card p-3">
+            <h6>Medical Staff</h6>
+            <p>Dr. Sharma</p>
+            <a href="tel:+919876543210" class="btn btn-danger btn-sm">Call</a>
+          </div>
+        </div>
+        <div class="col-md-4 mb-2">
+          <div class="card p-3">
+            <h6>Security Personnel</h6>
+            <p>Mr. Patel</p>
+            <a href="tel:+919812345678" class="btn btn-warning btn-sm">Call</a>
+          </div>
+        </div>
+        <div class="col-md-4 mb-2">
+          <div class="card p-3">
+            <h6>Fire Services</h6>
+            <p>Station No. 3</p>
+            <a href="tel:+919876512345" class="btn btn-primary btn-sm">Call</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="alerts"></div>
+  </div>
+
+  <!-- Food & Facilities Section -->
+  <div id="facilities" style="display:none;">
+    <h2>Food & Facilities</h2>
+
+    <!-- 1. Amenities List -->
+    <div class="amenities-list">
+      <div class="amenity-card"><i class="fas fa-utensils"></i><p>Prasadam Counters</p></div>
+      <div class="amenity-card"><i class="fas fa-hamburger"></i><p>Food Stalls</p></div>
+      <div class="amenity-card"><i class="fas fa-tint"></i><p>Water Points</p></div>
+      <div class="amenity-card"><i class="fas fa-restroom"></i><p>Restrooms</p></div>
+      <div class="amenity-card"><i class="fas fa-briefcase-medical"></i><p>Medical Booths</p></div>
+    </div>
+
+    <!-- 2. Facility Availability / Status -->
+    <div class="facility-status">
+      <div class="status-card">
+        <h5>Food Counters - Waiting Time</h5>
+        <div id="foodQueue"></div>
+      </div>
+      <div class="status-card">
+        <h5>Restrooms - Occupancy</h5>
+        <div id="restroomStatus"></div>
+      </div>
+    </div>
+
+    <!-- 4. Special Services -->
+    <div class="special-services">
+      <h5>Special Services</h5>
+      <ul>
+        <li>VIP Priority Counters</li>
+        <li>Wheelchair Access</li>
+        <li>Baby Care Rooms</li>
+      </ul>
+    </div>
+
+    <!-- 5. Feedback / Ratings -->
+    <div class="feedback-section">
+      <h5>Visitor Feedback & Ratings</h5>
+      <form id="facilityFeedbackForm">
+        <input type="text" class="form-control" placeholder="Your Name" required>
+        <select class="form-control" required>
+          <option value="">Select Facility</option>
+          <option value="Prasadam">Prasadam Counters</option>
+          <option value="FoodStall">Food Stalls</option>
+          <option value="Restroom">Restrooms</option>
+          <option value="Medical">Medical Booths</option>
+        </select>
+        <input type="number" class="form-control" placeholder="Rating (1-5)" min="1" max="5" required>
+        <textarea class="form-control" placeholder="Comments" required></textarea>
+        <button class="btn btn-primary mt-2" type="submit">Submit</button>
+      </form>
+      <div id="feedbackList" class="feedback-list"></div>
+    </div>
+
+    <!-- 6. Analytics for Management -->
+    <div class="analytics-section">
+      <h5>Facility Analytics (Visitor Load)</h5>
+      <canvas id="facilityAnalyticsChart" height="150"></canvas>
+    </div>
+  </div>
+
+  <!-- Advanced Ticket Booking Section -->
+  <div id="ticket" style="display:none;">
+    <h2>Advanced Ticket Booking</h2>
+    <form id="ticketForm">
+      <input type="text" class="form-control mb-2" placeholder="Full Name" id="name" required>
+      <input type="text" class="form-control mb-2" placeholder="Mobile Number" id="mobile" required>
+      <input type="number" class="form-control mb-2" placeholder="Number of People" id="people" min="1" required>
+      <select class="form-control mb-2" id="temple" required onchange="updateTimeSlots()">
+        <option value="">Select Temple</option>
+        <option value="Somnath">Somnath</option>
+        <option value="Dwarka">Dwarka</option>
+        <option value="Ambaji">Ambaji</option>
+        <option value="Pavagadh">Pavagadh</option>
+      </select>
+      <input type="date" class="form-control mb-2" id="date" required>
+      <select class="form-control mb-2" id="time" required>
+        <option value="">Select Time Slot</option>
+      </select>
+      <button class="btn btn-success" type="submit">Book Ticket</button>
+    </form>
+    <div id="ticketDetails" style="margin-top:20px;"></div>
+    <div id="qrcode"></div>
+  </div>
+
+  <!-- Contact & Feedback -->
+  <div id="contact" style="display:none;">
+    <h2>Contact & Feedback</h2>
+    <form id="feedbackForm">
+      <input type="text" class="form-control mb-2" placeholder="Name" required>
+      <input type="email" class="form-control mb-2" placeholder="Email" required>
+      <textarea class="form-control mb-2" placeholder="Message" required></textarea>
+      <button class="btn btn-primary" type="submit">Submit</button>
+    </form>
+  </div>
+</div>
+
+<script>
+  // Navigation
+  function showSection(section) {
+    document.querySelectorAll('.content > div').forEach(d => d.style.display='none');
+    document.getElementById(section).style.display='block';
+  }
+
+  // Set minimum date to today
+  document.getElementById('date').setAttribute('min', new Date().toISOString().split('T')[0]);
+
+  // Time slots for different temples
+  const timeSlots = {
+    Somnath: ["06:00 AM","08:00 AM","10:00 AM","12:00 PM","02:00 PM","04:00 PM","06:00 PM"],
+    Dwarka: ["07:00 AM","09:00 AM","11:00 AM","01:00 PM","03:00 PM","05:00 PM"],
+    Ambaji: ["06:30 AM","08:30 AM","10:30 AM","12:30 PM","02:30 PM","04:30 PM"],
+    Pavagadh: ["07:00 AM","09:00 AM","11:00 AM","01:00 PM","03:00 PM","05:00 PM"]
+  };
+
+  function updateTimeSlots() {
+    const temple = document.getElementById('temple').value;
+    const timeSelect = document.getElementById('time');
+    timeSelect.innerHTML = '<option value="">Select Time Slot</option>';
+    if(timeSlots[temple]){
+      timeSlots[temple].forEach(slot => {
+        const opt = document.createElement('option');
+        opt.value = slot;
+        opt.innerText = slot;
+        timeSelect.appendChild(opt);
+      });
+    }
+  }
+
+  // Auto Queue System and Variables
+  let liveQueue = [];
+  let bookings = [];
+  let totalVisitors = 0;
+  let ticketsToday = 0;
+  let liveVisitors = 0;
+  let queueLength = 0;
+  let emergencyCount = 0;
+
+  // Safety Variables
+  let currentVisitors = 0;
+  let incidents = [];
+
+  // Live Crowd Variables
+  const maxCapacity = 500;
+  document.getElementById('maxCapacity').innerText = maxCapacity;
+  document.getElementById('safeMaxCapacity').innerText = maxCapacity;
+  const sections = ['Main Hall','Queue Area','Prasadam Counter','Restrooms'];
+
+  function generateTicketID() {
+    return 'TCKT-' + Math.floor(100000 + Math.random()*900000);
+  }
+
+  // Enhanced Charts Initialization
+  const templeCtx = document.getElementById('templeChart').getContext('2d');
+  const templeChart = new Chart(templeCtx, {
+    type: 'pie',
+    data: {
+      labels: ['Somnath','Dwarka','Ambaji','Pavagadh'],
+      datasets: [{
+        data: [0,0,0,0],
+        backgroundColor:['#FF6384','#36A2EB','#FFCE56','#4BC0C0']
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        title: {
+          display: true,
+          text: 'Visitors by Temple'
+        }
+      }
+    }
+  });
+
+  const queueCtx = document.getElementById('queueTrendChart').getContext('2d');
+  const queueChart = new Chart(queueCtx, {
+    type: 'line',
+    data: { labels: [], datasets:[{label:'Queue Length', data:[], borderColor:'orange', fill:false}] },
+    options:{
+      responsive:true,
+      plugins: {
+        title: {
+          display: true,
+          text: 'Queue Trend'
+        }
+      }
+    }
+  });
+
+  const dailyWeeklyCtx = document.getElementById('dailyWeeklyChart').getContext('2d');
+  const dailyWeeklyChart = new Chart(dailyWeeklyCtx, {
+    type:'bar',
+    data: { labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], datasets:[{label:'Visitors',data:[0,0,0,0,0,0,0], backgroundColor:'green'}] },
+    options:{
+      responsive:true,
+      plugins: {
+        title: {
+          display: true,
+          text: 'Weekly Visitors'
+        }
+      }
+    }
+  });
+
+  const visitorsHourCtx = document.getElementById('visitorsPerHour').getContext('2d');
+  const visitorsHourChart = new Chart(visitorsHourCtx, {
+    type:'line',
+    data: { labels:['6AM','8AM','10AM','12PM','2PM','4PM','6PM'], datasets:[{label:'Visitors per Hour',data:[0,0,0,0,0,0,0], borderColor:'blue', fill:false}] },
+    options:{
+      responsive:true,
+      plugins: {
+        title: {
+          display: true,
+          text: 'Hourly Visitors'
+        }
+      }
+    }
+  });
+
+  // Original Visitor Chart
+  const ctx = document.getElementById('visitorChart').getContext('2d');
+  let visitorChart = new Chart(ctx, {
+    type: 'line',
+    data: { labels: [], datasets: [{ label: 'Visitors', data: [], borderColor: 'blue', fill: false }] },
+    options: { 
+      responsive:true,
+      plugins: {
+        title: {
+          display: true,
+          text: 'Live Visitor Trend'
+        }
+      }
+    }
+  });
+
+  // Live Trend Chart
+  const ctxLive = document.getElementById('liveTrendChart').getContext('2d');
+  const liveChart = new Chart(ctxLive, {
+    type: 'line',
+    data: { labels: [], datasets:[{label:'Visitors', data:[], borderColor:'blue', fill:false}] },
+    options:{ responsive:true, plugins:{ title:{ display:true, text:'Live Visitor Trend' } } }
+  });
+
+  // Queue Trend Chart (Enhanced)
+  const queueTrendCtx = document.getElementById('queueTrendLive').getContext('2d');
+  const queueTrendChart = new Chart(queueTrendCtx, {
+    type: 'line',
+    data: { labels: [], datasets:[{label:'Queue Length', data:[], borderColor:'orange', fill:false}] },
+    options: { responsive:true, plugins:{ title:{ display:true, text:'Queue Trend Live' } } }
+  });
+
+  // Historical Data Charts and Variables
+  const historicalData = [];
+  const temples = ['Somnath','Dwarka','Ambaji','Pavagadh'];
+  const events = ['Diwali','Makar Sankranti','Navratri','Holi'];
+
+  // Generate dummy data for last 30 days
+  for(let i=0;i<30;i++){
+    const day = new Date();
+    day.setDate(day.getDate()-i);
+    const data = {date: day.toISOString().split('T')[0], total:0, queue:0, visitors:[], event:''};
+    if(Math.random()<0.2) data.event = events[Math.floor(Math.random()*events.length)];
+    let total=0;
+    temples.forEach(t=>{
+      const groupSize = Math.floor(Math.random()*5)+1;
+      const vip = Math.random()<0.2? 'VIP':'Regular';
+      data.visitors.push({temple:t, groupSize, type:vip, count:Math.floor(Math.random()*50)});
+      total += data.visitors[data.visitors.length-1].count;
+    });
+    data.total = total;
+    data.queue = Math.floor(Math.random()*30);
+    historicalData.push(data);
+  }
+
+  // Visitor Segmentation Chart
+  const segCtx = document.getElementById('visitorSegChart').getContext('2d');
+  const visitorSegChart = new Chart(segCtx, {
+    type:'bar',
+    data:{
+      labels: historicalData.map(d=>d.date).reverse(),
+      datasets: temples.map((t,i)=>({
+        label:t,
+        data: historicalData.map(d=>{
+          const v = d.visitors.find(x=>x.temple===t);
+          return v?v.count:0;
+        }).reverse(),
+        backgroundColor:['#FF6384','#36A2EB','#FFCE56','#4BC0C0'][i]
+      }))
+    },
+    options:{
+      responsive:true,
+      plugins:{ title:{display:true, text:'Visitor Segmentation by Temple'} },
+      scales:{ x:{ stacked:true }, y:{ stacked:true } }
+    }
+  });
+
+  // Event Impact Chart
+  const eventCtx = document.getElementById('eventImpactChart').getContext('2d');
+  const eventImpactChart = new Chart(eventCtx,{
+    type:'line',
+    data:{
+      labels: historicalData.map(d=>d.date).reverse(),
+      datasets:[{
+        label:'Total Visitors',
+        data: historicalData.map(d=>d.total).reverse(),
+        borderColor:'purple',
+        fill:false
+      }]
+    },
+    options:{
+      responsive:true,
+      plugins:{
+        title:{ display:true, text:'Event Impact on Visitors'},
+        annotation: {
+          annotations: historicalData.reduce((acc,d,i)=>{
+            if(d.event) acc[d.date]={ type:'line', xMin:i, xMax:i, borderColor:'red', borderWidth:2, label:{content:d.event, enabled:true, position:'top'} };
+            return acc;
+          },{})
+        }
+      }
+    }
+  });
+
+  // Peak Hour Finder
+  const peakHourTable = document.getElementById('peakHourTable');
+  const hourlyVisitors = Array.from({length:12},()=>Math.floor(Math.random()*50));
+  hourlyVisitors.forEach((v,h)=>{
+    const hr = 6+h;
+    const ampm = hr<12?'AM':'PM';
+    const hourStr = ((hr>12)?hr-12:hr)+':00 '+ampm;
+    const tr = document.createElement('tr');
+    tr.innerHTML=`<td>${hourStr}</td><td>${v}</td>`;
+    peakHourTable.appendChild(tr);
+  });
+  const peakIdx = hourlyVisitors.indexOf(Math.max(...hourlyVisitors));
+  document.getElementById('peakHour').innerText = (6+peakIdx)+':00';
+
+  // Historical Queue Trend Chart
+  const queueHistCtx = document.getElementById('queueTrendHist').getContext('2d');
+  const queueHistChart = new Chart(queueHistCtx,{
+    type:'line',
+    data:{
+      labels: historicalData.map(d=>d.date).reverse(),
+      datasets:[{label:'Average Queue Length', data: historicalData.map(d=>d.queue).reverse(), borderColor:'orange', fill:false}]
+    },
+    options:{ responsive:true, plugins:{ title:{ display:true, text:'Historical Queue Trend' } } }
+  });
+
+  // Visitor Growth Rate (Week-over-Week)
+  const lastWeekTotal = historicalData.slice(7,14).reduce((a,b)=>a+b.total,0);
+  const thisWeekTotal = historicalData.slice(0,7).reduce((a,b)=>a+b.total,0);
+  const growthRate = ((thisWeekTotal-lastWeekTotal)/lastWeekTotal*100).toFixed(1);
+  document.getElementById('growthRate').innerText = growthRate>0? `↑ ${growthRate}%` : `↓ ${Math.abs(growthRate)}%`;
+
+  // Max Queue & Avg Visitors
+  const maxQueue = Math.max(...historicalData.map(d=>d.queue));
+  const avgVisitors = Math.round(historicalData.reduce((a,b)=>a+b.total,0)/historicalData.length);
+  document.getElementById('maxQueue').innerText = maxQueue;
+  document.getElementById('avgVisitors').innerText = avgVisitors;
+
+  // Export CSV
+  document.getElementById('exportCSV').addEventListener('click', ()=>{
+    let csvContent = 'Date,Total Visitors,Queue Length,Event\n';
+    historicalData.forEach(d=>{
+      csvContent += `${d.date},${d.total},${d.queue},${d.event}\n`;
+    });
+    const blob = new Blob([csvContent],{type:'text/csv'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href=url;
+    a.download='historical_data.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  // Enhanced Queue Section Update Function
+  function updateQueueSection() {
+    const qDiv = document.getElementById('queueInfo');
+    const searchText = document.getElementById('queueSearch').value.toLowerCase();
+    let totalWait = 0;
+    let maxWait = 0;
+    qDiv.innerHTML = liveQueue
+      .filter(b => b.name.toLowerCase().includes(searchText) || 
+                   b.ticketID.toLowerCase().includes(searchText) || 
+                   b.temple.toLowerCase().includes(searchText))
+      .map((b, idx) => {
+        const estWait = idx * 2; // 2 mins per visitor
+        totalWait += estWait;
+        if(estWait > maxWait) maxWait = estWait;
+        // Color code VIP if people>3
+        const colorClass = b.people>3 ? 'bg-success' : 'bg-primary';
+        return `
+          <div class="mb-2 p-2 border rounded">
+            <strong>${b.name}</strong> (${b.people} people) - ${b.temple} - Ticket: ${b.ticketID}<br>
+            Estimated Wait: ${estWait} mins
+            <div class="progress mt-1">
+              <div class="progress-bar ${colorClass}" role="progressbar" style="width:${Math.min(estWait*4,100)}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    document.getElementById('queueTotal').innerText = liveQueue.length;
+    document.getElementById('queueAvgWait').innerText = liveQueue.length ? Math.round(totalWait/liveQueue.length) : 0;
+    document.getElementById('queueMaxWait').innerText = maxWait;
+    // Update queue trend chart
+    const timeLabel = new Date().toLocaleTimeString();
+    queueTrendChart.data.labels.push(timeLabel);
+    queueTrendChart.data.datasets[0].data.push(liveQueue.length);
+    if(queueTrendChart.data.labels.length>10){
+      queueTrendChart.data.labels.shift();
+      queueTrendChart.data.datasets[0].data.shift();
+    }
+    queueTrendChart.update();
+    // Alert if queue too long
+    const alertDiv = document.createElement('div');
+    alertDiv.innerHTML = '';
+    if(liveQueue.length>50){
+      alertDiv.innerHTML = `<div class="alert alert-warning mt-2">Queue is too long! Consider adding staff.</div>`;
+      qDiv.prepend(alertDiv);
+    }
+  }
+
+  // Search input listener
+  document.getElementById('queueSearch').addEventListener('input', updateQueueSection);
+
+  // Enhanced Update Dashboard Function
+  function updateDashboard() {
+    // Update cards
+    document.getElementById('totalVisitors').innerText = totalVisitors;
+    document.getElementById('ticketsToday').innerText = ticketsToday;
+    document.getElementById('queueLength').innerText = queueLength;
+    document.getElementById('emergencyCount').innerText = emergencyCount;
+
+    // Update Temple Chart
+    const counts = [0,0,0,0];
+    bookings.forEach(b => {
+      const idx = ['Somnath','Dwarka','Ambaji','Pavagadh'].indexOf(b.temple);
+      if(idx>=0) counts[idx] += parseInt(b.people);
+    });
+    templeChart.data.datasets[0].data = counts;
+    templeChart.update();
+
+    // Update Queue Trend Chart
+    const timeLabel = new Date().toLocaleTimeString();
+    queueChart.data.labels.push(timeLabel);
+    queueChart.data.datasets[0].data.push(queueLength);
+    if(queueChart.data.labels.length>10){
+      queueChart.data.labels.shift(); queueChart.data.datasets[0].data.shift();
+    }
+    queueChart.update();
+
+    // Update Daily/Weekly Chart (dummy random data for example)
+    dailyWeeklyChart.data.datasets[0].data = Array.from({length:7},()=>Math.floor(Math.random()*400));
+    dailyWeeklyChart.update();
+
+    // Update Visitors Per Hour (dummy random data)
+    visitorsHourChart.data.datasets[0].data = Array.from({length:7},()=>Math.floor(Math.random()*50));
+    visitorsHourChart.update();
+
+    // Update original visitor chart
+    visitorChart.data.labels.push(new Date().toLocaleTimeString());
+    visitorChart.data.datasets[0].data.push(totalVisitors);
+    if(visitorChart.data.labels.length>10){ 
+      visitorChart.data.labels.shift(); 
+      visitorChart.data.datasets[0].data.shift(); 
+    }
+    visitorChart.update();
+
+    // Latest Bookings
+    const latestDiv = document.getElementById('latestBookings');
+    latestDiv.innerHTML = bookings.slice(-5).reverse().map(b=>{
+      return `<div class="mb-1 p-1 border-bottom"><strong>${b.name}</strong> - ${b.temple} - ${b.time} - ${b.people} people</div>`;
+    }).join('');
+
+    // Emergency Alerts
+    const alertDiv = document.getElementById('alertList');
+    alertDiv.innerHTML = Array.from({length:emergencyCount},(_,i)=>`<div class="alert alert-danger p-1 m-1">Emergency Alert ${i+1} at ${new Date().toLocaleTimeString()}</div>`).join('');
+  }
+
+  // Enhanced Live Data Update Function
+  function updateLiveData() {
+    // Simulated live data
+    const liveVisitorsCount = Math.floor(Math.random()*maxCapacity);
+    const liveQueueLength = Math.floor(Math.random()*50);
+    const waitingTime = Math.floor(liveQueueLength * 2); // 2 mins per person
+    const sectionPercentages = sections.map(()=>Math.floor(Math.random()*100));
+
+    // Update counts
+    document.getElementById('liveVisitorsCount').innerText = liveVisitorsCount;
+    document.getElementById('liveQueueLength').innerText = liveQueueLength;
+    document.getElementById('waitingTime').innerText = waitingTime;
+    const occupancy = Math.floor((liveVisitorsCount/maxCapacity)*100);
+    document.getElementById('occupancyPercent').innerText = occupancy+'%';
+    document.getElementById('occupancyBar').style.width = occupancy+'%';
+    document.getElementById('occupancyBar').className = 'progress-bar ' + 
+      (occupancy<70?'bg-success': occupancy<90?'bg-warning':'bg-danger');
+
+    // Update section bars
+    const sectionElems = document.querySelectorAll('#sections .progress-bar');
+    const percentElems = document.querySelectorAll('#sections .sectionPercent');
+    sectionPercentages.forEach((p,i)=>{
+      sectionElems[i].style.width = p+'%';
+      percentElems[i].innerText = p+'%';
+      sectionElems[i].className = 'progress-bar ' + 
+        (p<50?'bg-success':p<80?'bg-warning':'bg-danger');
+    });
+
+    // Update live trend chart
+    const timeLabel = new Date().toLocaleTimeString();
+    liveChart.data.labels.push(timeLabel);
+    liveChart.data.datasets[0].data.push(liveVisitorsCount);
+    if(liveChart.data.labels.length>10){ 
+      liveChart.data.labels.shift(); 
+      liveChart.data.datasets[0].data.shift(); 
+    }
+    liveChart.update();
+
+    // Alerts
+    let alerts = '';
+    if(occupancy>90) alerts += `<div class="alert alert-danger">Temple at critical capacity!</div>`;
+    sectionPercentages.forEach((p,i)=>{
+      if(p>85) alerts += `<div class="alert alert-warning">${sections[i]} is overcrowded!</div>`;
+    });
+    document.getElementById('crowdAlerts').innerHTML = alerts;
+
+    // Sync with global variables
+    liveVisitors = liveVisitorsCount;
+    queueLength = liveQueueLength;
+  }
+
+  function updateData() {
+    totalVisitors += Math.floor(Math.random()*5);
+    emergencyCount = Math.floor(Math.random()*3);
+    ticketsToday += Math.floor(Math.random()*3);
+
+    // Add dummy bookings for simulation
+    const temples = ['Somnath','Dwarka','Ambaji','Pavagadh'];
+    bookings.push({
+      name:'Visitor'+Math.floor(Math.random()*100),
+      temple: temples[Math.floor(Math.random()*4)],
+      time:new Date().toLocaleTimeString(),
+      people: Math.floor(Math.random()*5)+1
+    });
+
+    updateQueue();
+    updateAlerts();
+    updateDashboard();
+    updateLiveData();
+    updateQueueSection();
+  }
+
+  function updateQueue() {
+    let qInfo = '';
+    for(let i=1;i<=queueLength;i++) { qInfo += `Visitor ${i} is waiting<br>`; }
+    // Note: This is now handled by updateQueueSection() for the enhanced queue
+  }
+
+  function updateAlerts() {
+    let alertHtml = '';
+    for(let i=0;i<emergencyCount;i++){ alertHtml += `<div class="alert alert-danger">Emergency Alert ${i+1}</div>`; }
+    document.getElementById('alerts').innerHTML = alertHtml;
+  }
+
+  // Update queue periodically
+  setInterval(updateData, 2000);
+
+  // Safety Functions
+  function updateSafety() {
+    currentVisitors = Math.floor(Math.random()*maxCapacity);
+    document.getElementById('safeVisitors').innerText = currentVisitors;
+    // Calculate Risk
+    const occupancyPercent = Math.floor((currentVisitors/maxCapacity)*100);
+    const riskBar = document.getElementById('riskBar');
+    const riskText = document.getElementById('riskLevel');
+    riskBar.style.width = occupancyPercent + '%';
+    if(occupancyPercent<70){
+      riskBar.className = 'progress-bar bg-success';
+      riskText.innerText = 'Low';
+    } else if(occupancyPercent<90){
+      riskBar.className = 'progress-bar bg-warning';
+      riskText.innerText = 'Medium';
+    } else{
+      riskBar.className = 'progress-bar bg-danger';
+      riskText.innerText = 'High';
+      addAlert('Temple at critical capacity!');
+    }
+    // Randomly generate incident
+    if(Math.random()<0.2){ // 20% chance
+      const incidentTypes = ['Medical Emergency','Fire Alert','Security Breach'];
+      const incidentType = incidentTypes[Math.floor(Math.random()*incidentTypes.length)];
+      const time = new Date().toLocaleTimeString();
+      incidents.push({type:incidentType,time});
+      addAlert(`${incidentType} at ${time}`);
+    }
+    // Update incident log
+    const logDiv = document.getElementById('incidentLog');
+    logDiv.innerHTML = incidents.slice(-10).reverse().map(i=>`<div>${i.time} - ${i.type}</div>`).join('');
+  }
+
+  // Add alert to alerts div
+  function addAlert(message){
+    const alertDiv = document.getElementById('emergencyAlerts');
+    const alertEl = document.createElement('div');
+    alertEl.className = 'alert alert-danger p-1 m-1';
+    alertEl.innerText = message;
+    alertDiv.prepend(alertEl);
+  }
+
+  // Update safety data every 3 seconds
+  setInterval(updateSafety,3000);
+
+  // --- Facility Management Functions ---
+  function updateFacilities() {
+    const foodQueueDiv = document.getElementById('foodQueue');
+    const foodCounters = ['Prasadam', 'Food Stall 1', 'Food Stall 2'];
+    foodQueueDiv.innerHTML = foodCounters.map(f=>{
+      const wait = Math.floor(Math.random()*10)+1;
+      return `<div>${f}: ${wait} min wait
+                <div class="progress mt-1">
+                  <div class="progress-bar bg-info" style="width:${wait*10}%"></div>
+                </div>
+              </div>`;
+    }).join('');
+
+    const restroomDiv = document.getElementById('restroomStatus');
+    const restrooms = ['Male', 'Female', 'Unisex'];
+    restroomDiv.innerHTML = restrooms.map(r=>{
+      const occ = Math.floor(Math.random()*100);
+      const barClass = occ<50?'bg-success':occ<80?'bg-warning':'bg-danger';
+      return `<div>${r}: ${occ}% occupied
+                <div class="progress mt-1">
+                  <div class="progress-bar ${barClass}" style="width:${occ}%"></div>
+                </div>
+              </div>`;
+    }).join('');
+  }
+
+  setInterval(updateFacilities, 3000);
+
+  // --- Feedback System ---
+  const facilityFeedbackForm = document.getElementById('facilityFeedbackForm');
+  const facilityFeedbackList = document.getElementById('feedbackList');
+  let facilityFeedbacks = [];
+
+  facilityFeedbackForm.addEventListener('submit', e=>{
+    e.preventDefault();
+    const name = e.target[0].value;
+    const facility = e.target[1].value;
+    const rating = e.target[2].value;
+    const comment = e.target[3].value;
+
+    facilityFeedbacks.push({name, facility, rating, comment});
+    facilityFeedbackList.innerHTML = facilityFeedbacks.slice(-5).reverse()
+      .map(f=>`<div><b>${f.name}</b> rated <b>${f.facility}</b>: ${f.rating}/5<br>${f.comment}</div>`).join('');
+    e.target.reset();
+  });
+
+  // --- Facility Analytics Chart ---
+  const facilityCtx = document.getElementById('facilityAnalyticsChart').getContext('2d');
+  const facilityChart = new Chart(facilityCtx, {
+    type:'bar',
+    data: {
+      labels:['Prasadam','Food Stall 1','Food Stall 2','Restrooms','Medical Booths'],
+      datasets:[{label:'Visitors Count',data:[0,0,0,0,0],
+                 backgroundColor:['#36A2EB','#FF6384','#FFCE56','#4BC0C0','#9966FF']}]
+    },
+    options:{ responsive:true, plugins:{title:{display:true,text:'Facility Usage Analytics'}}}
+  });
+
+  setInterval(()=>{
+    facilityChart.data.datasets[0].data = facilityChart.data.datasets[0].data.map(()=>Math.floor(Math.random()*50)+10);
+    facilityChart.update();
+  },3000);
+
+  // Feedback Form
+  document.getElementById('feedbackForm').addEventListener('submit', e=>{
+    e.preventDefault();
+    alert('Feedback Submitted! Thank you.');
+    e.target.reset();
+  });
+
+  // Advanced Ticket Booking
+  document.getElementById('ticketForm').addEventListener('submit', e=>{
+    e.preventDefault();
+    const name = document.getElementById('name').value.trim();
+    const mobile = document.getElementById('mobile').value.trim();
+    const people = document.getElementById('people').value;
+    const temple = document.getElementById('temple').value;
+    const date = document.getElementById('date').value;
+    const time = document.getElementById('time').value;
+    
+    if(!name || !mobile || !people || !temple || !date || !time){ alert('Please fill all fields'); return; }
+    
+    const ticketID = generateTicketID();
+    const booking = {ticketID, name, mobile, people, temple, date, time};
+    liveQueue.push(booking);
+    bookings.push(booking); // Add to bookings array for dashboard
+    
+    // Show Booking Details
+    document.getElementById('ticketDetails').innerHTML = `
+      <div class="card p-3">
+        <h5>Booking Confirmed!</h5>
+        <p><b>Ticket ID:</b> ${ticketID}</p>
+        <p><b>Name:</b> ${name}</p>
+        <p><b>Mobile:</b> ${mobile}</p>
+        <p><b>Temple:</b> ${temple}</p>
+        <p><b>Date:</b> ${date}</p>
+        <p><b>Time:</b> ${time}</p>
+        <p><b>No. of People:</b> ${people}</p>
+      </div>
+    `;
+    
+    // Generate QR Code
+    const qrData = `TicketID:${ticketID}\nTemple:${temple}\nName:${name}\nMobile:${mobile}\nPeople:${people}\nDate:${date}\nTime:${time}`;
+    document.getElementById('qrcode').innerHTML = '';
+    new QRCode(document.getElementById('qrcode'), { text: qrData, width: 200, height: 200 });
+    
+    // Update counters
+    totalVisitors += parseInt(people);
+    ticketsToday++;
+    
+    alert('Ticket Booked Successfully! QR Code Generated.');
+    e.target.reset();
+  });
+</script>
+
+</body>
+</html>
